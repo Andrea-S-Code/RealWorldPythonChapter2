@@ -97,3 +97,81 @@ def word_length_test(words_by_author, len_shortest_corpus):
 
 def stopwords_test(words_by_author, len_shortest_corpus):
     """Plot stopwords freq by author, truncated to shortest corpus length"""
+    stopwords_by_author_freq_dist = dict()
+    plt.figure(2)
+    stop_words = set(stopwords.words("english"))
+    print("Number of stopwords = {}\n".format(len(stop_words)))
+    print("Stopwords = {}\n".format(len(stop_words)))
+
+    for i, author in enumerate(words_by_author):
+        stopwords_by_author = [
+            word
+            for word in words_by_author[author][:len_shortest_corpus]
+            if word in stop_words
+        ]
+        stopwords_by_author_freq_dist[author] = nltk.FreqDist(stopwords_by_author)
+        stopwords_by_author_freq_dist[author].plot(
+            50, label=author, title="50 Most Common Stopwords"
+        )
+    plt.legend()
+    plt.show()
+
+
+def parts_of_speech_test(words_by_author, len_shortest_corpus):
+    """Plot author use of parts of speech such as nouns, verbs, adverbs, etc."""
+    by_author_pos_freq_dist = dict()
+    plt.figure(3)
+    for i, author in enumerate(words_by_author):
+        pos_by_author = [
+            pos[1]
+            for pos in nltk.pos_tag(words_by_author[author][:len_shortest_corpus])
+        ]
+        by_author_pos_freq_dist[author] = nltk.FreqDist(pos_by_author)
+        by_author_pos_freq_dist[author].plot(
+            35, label=author, linestyle=LINES[i], title="Part of speech"
+        )
+    plt.legend()
+    plt.show()
+
+
+def vocab_test(words_by_author):
+    """Compare author vocab using the chisquared stat test"""
+    chisquared_by_author = dict()
+    for author in words_by_author:
+        if author != "unknown":
+            combined_corpus = (words_by_author[author]) + (words_by_author["unkown"])
+            author_porportion = (len(words_by_author[author])) / len(combined_corpus)
+            combined_freq_dist = nltk.FreqDist(combined_corpus)
+            most_common_words = list(combined_freq_dist.most_common(1000))
+            chisquared = 0
+            for word, combined_count in most_common_words:
+                observed_count_author = words_by_author[author].count(word)
+                expected_count_author = combined_count * author_porportion
+                chisquared += (
+                    observed_count_author - expected_count_author
+                ) ** 2 / expected_count_author
+                chisquared_by_author[author] = chisquared
+            print("chisquared for {} = {:.1f}".format(author, chisquared))
+    most_likely_author = min(chisquared_by_author, key=chisquared_by_author.get)
+    print("Most likely author by vocab is {}\n".format(most_likely_author))
+
+
+def jaccard_test(words_by_author, len_shortest_corpus):
+    """calculate Jaccard similarity of each known corpus to unknown corpus"""
+    jaccard_by_author = dict()
+    unique_words_unknown = set(words_by_author["unknown"][:len_shortest_corpus])
+    authors = (author for author in words_by_author if author != "unknown")
+    for author in authors:
+        unique_words_author = set(words_by_author[author][:len_shortest_corpus])
+        shared_words = unique_words_author.intersection(unique_words_unknown)
+        jaccard_sim = float(len(shared_words)) / (
+            len(unique_words_author) + len(unique_words_unknown) - len(shared_words)
+        )
+
+        jaccard_by_author[author] = jaccard_sim
+        print("Jaccard similarity for {} = {}".format(author, jaccard_sim))
+    most_likely_author = max(jaccard_by_author, key=jaccard_by_author.get)
+
+
+if __name__ == "__main__":
+    main()
