@@ -17,7 +17,7 @@ def main():
             "/home/randomgeekonline/Downloads/war.txt"
         )
     )
-    strings_by_author["unkown"] = (
+    strings_by_author["unknown"] = (
         text_to_string(  # text file to single string of author: unkown of lost
             "/home/randomgeekonline/Downloads/lost.txt"
         )
@@ -42,7 +42,7 @@ def main():
 
 def text_to_string(filename):
     """Read text file & return a string"""
-    with open(filename) as infile:  # open/close file
+    with open(filename, encoding="utf-8", errors="ignore") as infile:  # open/close file
         return infile.read()  # read the file
 
 
@@ -92,7 +92,7 @@ def word_length_test(words_by_author, len_shortest_corpus):
             15, linestyle=LINES[i], label=author, title="Word Length"
         )
     plt.legend()
-    plt.show()
+    # plt.show()
 
 
 def stopwords_test(words_by_author, len_shortest_corpus):
@@ -114,7 +114,7 @@ def stopwords_test(words_by_author, len_shortest_corpus):
             50, label=author, title="50 Most Common Stopwords"
         )
     plt.legend()
-    plt.show()
+    # plt.show()
 
 
 def parts_of_speech_test(words_by_author, len_shortest_corpus):
@@ -131,7 +131,7 @@ def parts_of_speech_test(words_by_author, len_shortest_corpus):
             35, label=author, linestyle=LINES[i], title="Part of speech"
         )
     plt.legend()
-    plt.show()
+    # plt.show()
 
 
 def vocab_test(words_by_author):
@@ -139,7 +139,7 @@ def vocab_test(words_by_author):
     chisquared_by_author = dict()
     for author in words_by_author:
         if author != "unknown":
-            combined_corpus = (words_by_author[author]) + (words_by_author["unkown"])
+            combined_corpus = (words_by_author[author]) + (words_by_author["unknown"])
             author_porportion = (len(words_by_author[author])) / len(combined_corpus)
             combined_freq_dist = nltk.FreqDist(combined_corpus)
             most_common_words = list(combined_freq_dist.most_common(1000))
@@ -171,6 +171,7 @@ def jaccard_test(words_by_author, len_shortest_corpus):
         jaccard_by_author[author] = jaccard_sim
         print("Jaccard similarity for {} = {}".format(author, jaccard_sim))
     most_likely_author = max(jaccard_by_author, key=jaccard_by_author.get)
+    print("Most likely author by similarity is {}".format(most_likely_author))
 
 
 if __name__ == "__main__":
