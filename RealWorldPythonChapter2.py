@@ -81,37 +81,52 @@ def word_length_test(words_by_author, len_shortest_corpus):
     by_author_length_freq_dist = (
         dict()
     )  # make a new dict for the author length freq distribution
-    plt.figure(1)
-    plt.ion()
-    for i, author in enumerate(words_by_author):
+    plt.figure(1)  # figure 1 plot
+    plt.ion()  # create figure
+    for i, author in enumerate(
+        words_by_author
+    ):  # takes collection and returns an object
         word_length = [
-            len(word) for word in words_by_author[author][:len_shortest_corpus]
+            len(word)
+            for word in words_by_author[author][
+                :len_shortest_corpus
+            ]  # for every word in within the range of the shortest corpus
         ]
-        by_author_length_freq_dist[author] = nltk.FreqDist(word_length)
+        by_author_length_freq_dist[author] = nltk.FreqDist(
+            word_length
+        )  # Freq distribute mechanism
         by_author_length_freq_dist[author].plot(
             15, linestyle=LINES[i], label=author, title="Word Length"
-        )
+        )  # plot that
     plt.legend()
     # plt.show()
 
 
 def stopwords_test(words_by_author, len_shortest_corpus):
     """Plot stopwords freq by author, truncated to shortest corpus length"""
-    stopwords_by_author_freq_dist = dict()
+    stopwords_by_author_freq_dist = dict()  # make dict
     plt.figure(2)
-    stop_words = set(stopwords.words("english"))
+    stop_words = set(
+        stopwords.words("english")
+    )  # make a lsit of all english stop words
     print("Number of stopwords = {}\n".format(len(stop_words)))
     print("Stopwords = {}\n".format(len(stop_words)))
 
-    for i, author in enumerate(words_by_author):
+    for i, author in enumerate(
+        words_by_author
+    ):  # grab all words by a specific author and retun as object
         stopwords_by_author = [
             word
             for word in words_by_author[author][:len_shortest_corpus]
             if word in stop_words
-        ]
-        stopwords_by_author_freq_dist[author] = nltk.FreqDist(stopwords_by_author)
+        ]  # for each word int the words_by_author list truncated into the range of the shortest list if teh word appears
+        stopwords_by_author_freq_dist[author] = nltk.FreqDist(
+            stopwords_by_author
+        )  # make a freq dist
         stopwords_by_author_freq_dist[author].plot(
-            50, label=author, title="50 Most Common Stopwords"
+            50,
+            label=author,
+            title="50 Most Common Stopwords",  # plot settings
         )
     plt.legend()
     # plt.show()
@@ -119,16 +134,23 @@ def stopwords_test(words_by_author, len_shortest_corpus):
 
 def parts_of_speech_test(words_by_author, len_shortest_corpus):
     """Plot author use of parts of speech such as nouns, verbs, adverbs, etc."""
-    by_author_pos_freq_dist = dict()
+    by_author_pos_freq_dist = dict()  # make dict
     plt.figure(3)
-    for i, author in enumerate(words_by_author):
+    for i, author in enumerate(
+        words_by_author
+    ):  # make words by author an object to loop thro
         pos_by_author = [
             pos[1]
             for pos in nltk.pos_tag(words_by_author[author][:len_shortest_corpus])
-        ]
-        by_author_pos_freq_dist[author] = nltk.FreqDist(pos_by_author)
+        ]  # make a tag for all words by author is the range of the shortest corpus
+        by_author_pos_freq_dist[author] = nltk.FreqDist(
+            pos_by_author
+        )  # make the tagged freq dist
         by_author_pos_freq_dist[author].plot(
-            35, label=author, linestyle=LINES[i], title="Part of speech"
+            35,
+            label=author,
+            linestyle=LINES[i],
+            title="Part of speech",  # plot it
         )
     plt.legend()
     # plt.show()
@@ -136,43 +158,79 @@ def parts_of_speech_test(words_by_author, len_shortest_corpus):
 
 def vocab_test(words_by_author):
     """Compare author vocab using the chisquared stat test"""
-    chisquared_by_author = dict()
-    for author in words_by_author:
-        if author != "unknown":
-            combined_corpus = (words_by_author[author]) + (words_by_author["unknown"])
-            author_porportion = (len(words_by_author[author])) / len(combined_corpus)
-            combined_freq_dist = nltk.FreqDist(combined_corpus)
-            most_common_words = list(combined_freq_dist.most_common(1000))
-            chisquared = 0
-            for word, combined_count in most_common_words:
-                observed_count_author = words_by_author[author].count(word)
-                expected_count_author = combined_count * author_porportion
+    chisquared_by_author = dict()  # make dict
+    for author in words_by_author:  # for each author
+        if author != "unknown":  # as long as the author is not unknown
+            combined_corpus = (
+                (words_by_author[author]) + (words_by_author["unknown"])
+            )  # combine words by specified author with the unkown one
+            author_porportion = (len(words_by_author[author])) / len(
+                combined_corpus
+            )  # divide trhe length of words from author by the combined corpus
+            combined_freq_dist = nltk.FreqDist(
+                combined_corpus
+            )  # creating the combined corpus freq dist
+            most_common_words = list(
+                combined_freq_dist.most_common(1000)
+            )  # make a list of the 1000 most comon words
+            chisquared = 0  # initlaize chisquared
+            for (
+                word,
+                combined_count,
+            ) in (
+                most_common_words
+            ):  # iterate words and combined count in most common words
+                observed_count_author = words_by_author[author].count(
+                    word
+                )  # count number of each word author writes in the list
+                expected_count_author = (
+                    combined_count * author_porportion
+                )  # times combined count anf author porportion to get  expected count
                 chisquared += (
-                    observed_count_author - expected_count_author
+                    observed_count_author
+                    - expected_count_author  # calculate the chisquared equation
                 ) ** 2 / expected_count_author
-                chisquared_by_author[author] = chisquared
+                chisquared_by_author[author] = (
+                    chisquared  # calculate the chisquare for eac author
+                )
             print("chisquared for {} = {:.1f}".format(author, chisquared))
-    most_likely_author = min(chisquared_by_author, key=chisquared_by_author.get)
+    most_likely_author = min(
+        chisquared_by_author, key=chisquared_by_author.get
+    )  # choose the min chisquare value
     print("Most likely author by vocab is {}\n".format(most_likely_author))
 
 
 def jaccard_test(words_by_author, len_shortest_corpus):
     """calculate Jaccard similarity of each known corpus to unknown corpus"""
-    jaccard_by_author = dict()
-    unique_words_unknown = set(words_by_author["unknown"][:len_shortest_corpus])
-    authors = (author for author in words_by_author if author != "unknown")
+    jaccard_by_author = dict()  # make a new dict
+    unique_words_unknown = set(
+        words_by_author["unknown"][:len_shortest_corpus]
+    )  # set the words from the unknown author to the same length as the shortest corpus length
+    authors = (
+        author for author in words_by_author if author != "unknown"
+    )  # for each author in words_by_author as long as it is not the unknown author
     for author in authors:
-        unique_words_author = set(words_by_author[author][:len_shortest_corpus])
-        shared_words = unique_words_author.intersection(unique_words_unknown)
+        unique_words_author = set(
+            words_by_author[author][:len_shortest_corpus]
+        )  # set the length of the authors words to the length of the shortest corpus
+        shared_words = unique_words_author.intersection(
+            unique_words_unknown
+        )  # save the intersection of the author's words and the unknown auhtors words
         jaccard_sim = float(len(shared_words)) / (
-            len(unique_words_author) + len(unique_words_unknown) - len(shared_words)
+            len(unique_words_author)
+            + len(unique_words_unknown)
+            - len(shared_words)  # calculate the jaccard
         )
 
-        jaccard_by_author[author] = jaccard_sim
+        jaccard_by_author[author] = (
+            jaccard_sim  # save the result of the jaccard to the specific auhtor
+        )
         print("Jaccard similarity for {} = {}".format(author, jaccard_sim))
-    most_likely_author = max(jaccard_by_author, key=jaccard_by_author.get)
+    most_likely_author = max(
+        jaccard_by_author, key=jaccard_by_author.get
+    )  # pick the max value of the authors
     print("Most likely author by similarity is {}".format(most_likely_author))
 
 
 if __name__ == "__main__":
-    main()
+    main()  # run the program!!
